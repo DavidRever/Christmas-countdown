@@ -11,30 +11,43 @@
     margin:0; height:100%; background:#03050c; color:var(--ink); overflow:hidden;
     font-family: ui-monospace, "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
   }
-  #app{ display:flex; flex-direction:column; height:100%; height:100dvh; }
-  #stage{ position:relative; flex:1; min-height:0; }
+  #app{ position:fixed; inset:0; }
+  #stage{ position:absolute; inset:0; }
+  #confetti{ position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:30; }
+  #bigmerry{
+    position:fixed; inset:0; z-index:25; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:8px; padding:0 16px 14vh; text-align:center; pointer-events:none;
+    opacity:0; transform:scale(.8); transition:opacity .6s, transform .8s cubic-bezier(.2,1.4,.4,1);
+  }
+  #bigmerry.show{ opacity:1; transform:none; }
+  #bigmerry span{ font-size:clamp(28px,6vw,64px); }
+  #bigmerry b{
+    font-size:clamp(40px,11vw,130px); line-height:1.05; color:#fff;
+    text-shadow:0 0 18px rgba(255,210,63,.9), 0 0 60px rgba(255,74,58,.7), 0 4px 0 #b8251d;
+  }
   #stage canvas{ position:absolute; inset:0; width:100%; height:100%; display:block; }
   #glow{ filter:blur(8px) brightness(1.4); opacity:.7; mix-blend-mode:screen; pointer-events:none; }
 
   #panel{
-    flex:none; padding:10px 18px calc(14px + env(safe-area-inset-bottom));
-    background:linear-gradient(to bottom, #060a18, #03050c);
-    border-top:1px solid #131b36;
+    position:absolute; left:0; right:0; bottom:0; z-index:10;
+    padding:48px 22px calc(16px + env(safe-area-inset-bottom));
+    background:linear-gradient(to top, rgba(3,5,12,.95) 0%, rgba(3,5,12,.82) 55%, rgba(3,5,12,0) 100%);
+    text-shadow:0 1px 8px rgba(0,0,0,.85);
   }
-  .xmas{ text-align:center; margin:2px 0 14px; padding-bottom:12px; border-bottom:1px solid #131b36; }
+  .xmas{ text-align:center; }
   .xmas .xe{ color:#5fe08a; margin-bottom:8px; font-size:12px; }
-  .xcount{ display:flex; gap:12px; justify-content:center; }
-  .seg{ background:#0d1530; border:1px solid #2a3a72; border-radius:12px; padding:8px 14px 6px; min-width:76px; text-align:center; box-shadow:0 0 18px rgba(255,74,58,.12); }
-  .seg b{ display:block; font-size:clamp(30px,7.5vw,52px); font-weight:700; font-variant-numeric:tabular-nums; color:#fff; text-shadow:0 0 10px rgba(255,74,58,.45); }
+  .xcount{ display:flex; gap:10px; justify-content:center; }
+  .seg{ background:rgba(13,21,48,.85); border:1px solid #2a3a72; border-radius:12px; padding:6px 12px 5px; min-width:64px; text-align:center; box-shadow:0 0 18px rgba(255,74,58,.12); }
+  .seg b{ display:block; font-size:clamp(26px,3.2vw,42px); font-weight:700; font-variant-numeric:tabular-nums; color:#fff; text-shadow:0 0 10px rgba(255,74,58,.45); }
   .seg span{ font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--dim); }
-  .merry{ font-size:clamp(22px,5vw,34px); font-weight:700; color:var(--gold); text-shadow:0 0 14px rgba(255,210,63,.5); }
-  .row{ display:flex; flex-wrap:wrap; gap:12px 32px; align-items:flex-end; justify-content:space-between; }
-  .eyebrow{ font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--gold); margin-bottom:4px; }
+  .merry{ cursor:pointer; font-size:clamp(24px,3vw,40px); font-weight:700; color:var(--gold); text-shadow:0 0 14px rgba(255,210,63,.5); }
+  .row{ display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:12px 28px; align-items:end; }
+  .eyebrow{ font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--gold); margin-bottom:4px; }
   .country{ font-size:clamp(22px,4.6vw,34px); font-weight:700; line-height:1.15; display:flex; gap:10px; align-items:center; }
   .country .flag{ font-size:.95em; }
   .country.pop{ animation:pop .55s ease-out; }
   @keyframes pop{ from{ opacity:0; transform:translateY(8px);} to{ opacity:1; transform:none; } }
-  .next{ font-size:12px; color:var(--dim); margin-top:4px; }
+  .next{ font-size:12px; color:var(--dim); margin-top:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .next span{ color:#c9d2ee; }
   .pips{ display:flex; gap:5px; margin-top:8px; flex-wrap:wrap; }
   .pips i{ width:8px; height:8px; border-radius:50%; background:#1b2547; display:block; transition:all .3s; }
@@ -42,35 +55,47 @@
   .pips i.on{ background:var(--gold); box-shadow:0 0 8px var(--gold); transform:scale(1.25); }
   .clock{ text-align:right; }
   .clock .eyebrow{ color:#ff7a66; }
-  .time{ font-size:clamp(28px,6vw,46px); font-weight:700; letter-spacing:.04em; font-variant-numeric:tabular-nums; text-shadow:0 0 14px rgba(255,210,63,.35); }
+  .time{ font-size:clamp(24px,2.8vw,40px); font-weight:700; letter-spacing:.04em; font-variant-numeric:tabular-nums; text-shadow:0 0 14px rgba(255,210,63,.35); }
   .date{ font-size:12px; color:var(--dim); text-transform:capitalize; margin-top:2px; }
-    .band{ font-size:clamp(18px,3.6vw,26px); font-weight:700; line-height:1.2; }
-  .chips{ display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; max-height:92px; overflow-y:auto; padding-right:4px; }
+    .band{ font-size:clamp(15px,1.5vw,21px); font-weight:700; line-height:1.2; }
+  .chips{ display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; height:58px; align-content:flex-start; overflow-y:auto; scrollbar-width:none; }
   .chip{ background:#0d1530; border:1px solid #1d2a55; border-radius:999px; padding:3px 10px; font-size:13px; white-space:nowrap; }
   .chip .f{ margin-right:5px; }
   .chip em{ font-style:normal; color:var(--gold); margin-left:7px; font-size:11px; font-variant-numeric:tabular-nums; }
   .chip.new{ animation:pop .6s ease-out; border-color:#5a4a1c; }
-  .route{ flex:1 1 420px; min-width:0; }
-  @media (max-width:560px){ .clock{ text-align:left; } .seg{ min-width:64px; padding:6px 10px 5px; } .xcount{ gap:8px; } }
+  .route{ min-width:0; }
+  /* pantallas angostas: se apila (primero la cuenta regresiva) */
+  @media (max-width:899px){
+    #panel{ padding-top:32px; }
+    .row{ grid-template-columns:1fr; justify-items:center; text-align:center; gap:10px; }
+    .xmas{ order:-1; }
+    .clock{ text-align:center; }
+    .chips{ justify-content:center; height:52px; }
+    .seg{ min-width:58px; padding:5px 9px 4px; }
+    .seg b{ font-size:clamp(24px,7vw,34px); }
+    .xcount{ gap:8px; }
+  }
 </style>
 </head>
 <body>
+<canvas id="confetti"></canvas>
+<div id="bigmerry"><span>🎅 🎄 🎁</span><b>¡Feliz Navidad!</b></div>
 <div id="app">
   <div id="stage">
     <canvas id="main"></canvas>
     <canvas id="glow"></canvas>
   </div>
   <div id="panel">
-    <div class="xmas" id="xmas">
-      <div class="eyebrow xe" id="xlabel">🎄 Falta para Navidad</div>
-      <div class="xcount" id="xcount"></div>
-    </div>
     <div class="row">
       <div class="route">
         <div class="eyebrow">🎅 Santa Claus ya llegó a los siguientes países</div>
         <div class="band" id="band"></div>
         <div class="chips" id="chips"></div>
         <div class="next" id="nextline"></div>
+      </div>
+      <div class="xmas" id="xmas">
+        <div class="eyebrow xe" id="xlabel">🎄 Falta para Navidad</div>
+        <div class="xcount" id="xcount"></div>
       </div>
       <div class="clock">
         <div class="eyebrow">Hora global · Lima, Perú (UTC−5)</div>
@@ -91,7 +116,7 @@
   const TAU = Math.PI * 2;
   const $ = id => document.getElementById(id);
 
-  const stage = $('stage'), cv = $('main'), glow = $('glow');
+  const stage = $('stage'), cv = $('main'), glow = $('glow'), panel = $('panel');
   const ctx = cv.getContext('2d'), gctx = glow.getContext('2d');
   const off = document.createElement('canvas');
   const o = off.getContext('2d', { willReadFrequently: true });
@@ -122,12 +147,19 @@
     cell = W / cols; rows = Math.max(40, Math.floor(H / cell));
     oy = (H - rows * cell) / 2;
     off.width = cols; off.height = rows;
-    G = Math.min(cols * 0.97 / GW, rows * 0.72 / GH);
-    gx = (cols - GW * G) / 2;
-    gy = rows * 0.41 - GH * G / 2;
     build();
+    layoutGroup();
+  }
+  // Santa ocupa el espacio libre por encima del panel de información
+  function layoutGroup(){
+    const ph = panel.getBoundingClientRect().height;
+    const avail = Math.max(rows * 0.5, rows - (ph / cell) * 0.85);
+    G = Math.min(cols * 0.97 / GW, avail * 0.88 / GH);
+    gx = (cols - GW * G) / 2;
+    gy = avail * 0.47 - GH * G / 2;
   }
   new ResizeObserver(resize).observe(stage);
+  new ResizeObserver(layoutGroup).observe(panel);
   resize();
 
   /* ---------- primitivas de dibujo ---------- */
@@ -623,21 +655,79 @@
   function tick(){ const n = new Date(); $('time').textContent = fT.format(n); $('date').textContent = fD.format(n); }
   tick(); setInterval(tick, 250);
 
+  /* ---------- confeti + mensaje de Navidad ---------- */
+  const cf = $('confetti'), cfx = cf.getContext('2d'), big = $('bigmerry');
+  let confetti = [], cfRunning = false, rainUntil = 0, cfLast = 0, bigTimer = 0;
+  const CCOL = ['#ff4a3a', '#ffd23f', '#5fe08a', '#4aa3ff', '#ffffff', '#ff8fd0', '#ffa53a'];
+  function cfResize(){
+    const d = Math.min(window.devicePixelRatio || 1, 2);
+    cf.width = innerWidth * d; cf.height = innerHeight * d; cfx.setTransform(d, 0, 0, d, 0, 0);
+  }
+  window.addEventListener('resize', cfResize); cfResize();
+  function cfKick(){ if (!cfRunning){ cfRunning = true; cfLast = performance.now(); requestAnimationFrame(cfFrame); } }
+  function addPiece(x, y, vx, vy){
+    confetti.push({ x, y, vx, vy, w: 6 + Math.random() * 7, h: 4 + Math.random() * 6, r: Math.random() * TAU,
+      vr: (Math.random() - .5) * 10, fp: Math.random() * TAU, fs: 4 + Math.random() * 6,
+      c: CCOL[(Math.random() * CCOL.length) | 0] });
+  }
+  function cannon(x, y, ang, n){
+    for (let i = 0; i < n; i++){
+      const a = ang + (Math.random() - .5) * 0.9, sp = 700 + Math.random() * 800;
+      addPiece(x, y, Math.cos(a) * sp, Math.sin(a) * sp);
+    }
+    cfKick();
+  }
+  function cfFrame(ts){
+    const dt = Math.min(0.04, (ts - cfLast) / 1000 || 0.016); cfLast = ts;
+    const Wd = innerWidth, Hd = innerHeight;
+    if (ts < rainUntil) for (let i = 0; i < 3; i++) addPiece(Math.random() * Wd, -12, (Math.random() - .5) * 60, 80 + Math.random() * 120);
+    cfx.clearRect(0, 0, Wd, Hd);
+    for (let i = confetti.length - 1; i >= 0; i--){
+      const p = confetti[i];
+      p.vy += 520 * dt; p.vx -= p.vx * 1.6 * dt; p.vy -= p.vy * 1.6 * dt;
+      p.fp += p.fs * dt; p.r += p.vr * dt;
+      p.x += (p.vx + Math.sin(p.fp) * 30) * dt; p.y += p.vy * dt;
+      if (p.y > Hd + 20){ confetti.splice(i, 1); continue; }
+      cfx.save(); cfx.translate(p.x, p.y); cfx.rotate(p.r); cfx.scale(1, Math.cos(p.fp * 1.3));
+      cfx.fillStyle = p.c; cfx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); cfx.restore();
+    }
+    if (confetti.length || ts < rainUntil) requestAnimationFrame(cfFrame);
+    else { cfRunning = false; cfx.clearRect(0, 0, Wd, Hd); }
+  }
+  function celebrate(){
+    big.classList.add('show'); clearTimeout(bigTimer);
+    bigTimer = setTimeout(() => big.classList.remove('show'), 12000);
+    [0, 500, 1300, 2400].forEach(ms => setTimeout(() => {
+      const Wd = innerWidth, Hd = innerHeight;
+      cannon(0, Hd, -Math.PI * 0.33, 110); cannon(Wd, Hd, -Math.PI * 0.67, 110); cannon(Wd / 2, Hd * 0.95, -Math.PI / 2, 70);
+    }, ms));
+    rainUntil = performance.now() + 9000; cfKick();
+  }
+  $('xcount').addEventListener('click', e => { if (e.target.closest('.merry')) celebrate(); });
+
   /* ---------- cuenta regresiva a Navidad (medianoche del 25 dic, hora de Lima) ---------- */
+  const labelDefault = $('xlabel').textContent;
+  let celebrated = false;
+  const demoQ = parseFloat(new URLSearchParams(location.search).get('demo'));   // ?demo=10 → prueba con 10 s
+  const demoT = Number.isFinite(demoQ) ? Date.now() + demoQ * 1000 : 0;
   function xmasTick(){
     const LIMA = 5 * 3600e3;                                   // Lima = UTC−5, sin horario de verano
     const now = Date.now(), L = new Date(now - LIMA);
     const y = L.getUTCFullYear(), m = L.getUTCMonth(), d = L.getUTCDate();
     const box = $('xmas');
-    if (m === 11 && d === 25){
-      box.classList.add('now');
-      $('xlabel').textContent = '🎅 Santa ya pasó por aquí';
-      $('xcount').innerHTML = '<div class="merry">¡Feliz Navidad!</div>';
+    const isXmas = demoT ? now >= demoT : (m === 11 && d === 25);
+    if (isXmas){
+      if (!box.classList.contains('now')){
+        box.classList.add('now');
+        $('xlabel').textContent = '🎅 Santa ya pasó por aquí';
+        $('xcount').innerHTML = '<div class="merry" title="Repetir celebración">¡Feliz Navidad!</div>';
+      }
+      if (!celebrated){ celebrated = true; celebrate(); }
       return;
     }
-    box.classList.remove('now');
-    $('xlabel').textContent = '🎄 Faltan para Navidad';
-    const target = Date.UTC((m === 11 && d > 25) ? y + 1 : y, 11, 25, 5, 0, 0);
+    if (box.classList.contains('now')) box.classList.remove('now');
+    $('xlabel').textContent = labelDefault;
+    const target = demoT || Date.UTC((m === 11 && d > 25) ? y + 1 : y, 11, 25, 5, 0, 0);
     let s = Math.max(0, Math.floor((target - now) / 1000));
     const dd = Math.floor(s / 86400); s %= 86400;
     const hh = Math.floor(s / 3600); s %= 3600;
