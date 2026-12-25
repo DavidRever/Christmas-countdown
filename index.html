@@ -644,7 +644,7 @@
       const w = Math.min(...rest.map(i => i.wait));
       const nx = rest.filter(i => i.wait === w);
       const names = nx.slice(0, 4).map(i => i.z[0] + ' ' + i.z[1]).join(', ') + (nx.length > 4 ? ` y ${nx.length - 4} más` : '');
-      $('nextline').innerHTML = `siguiente medianoche en <span>${Math.floor(w / 60)}h ${pad(w % 60)}min</span> → ${names}`;
+      $('nextline').innerHTML = `la Navidad llegará en <span>${Math.floor(w / 60)}h ${pad(w % 60)}min</span> a ${names}`;
     }
   }
   updateMidnight();
